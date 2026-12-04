@@ -22,3 +22,11 @@ output "configure_kubectl" {
 output "ecr_repository_url" {
   value = aws_ecr_repository.app.repository_url
 }
+
+output "jenkins_url" {
+  value = "http://${aws_instance.jenkins.public_dns}:8080"
+}
+
+output "jenkins_instance_id" {
+  value = aws_instance.jenkins.id
+}

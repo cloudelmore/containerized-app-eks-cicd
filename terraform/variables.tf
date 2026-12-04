@@ -45,3 +45,26 @@ variable "node_desired_size" {
   type        = number
   default     = 1
 }
+
+variable "app_namespace" {
+  description = "Kubernetes namespace the app runs in. Jenkins can only deploy here."
+  type        = string
+  default     = "hello-world"
+}
+
+variable "jenkins_instance_type" {
+  description = "EC2 instance type for Jenkins. Docker builds need at least 4 GiB of memory."
+  type        = string
+  default     = "t3.medium"
+}
+
+variable "jenkins_allowed_cidrs" {
+  description = "IP ranges allowed to reach the Jenkins UI on port 8080. Set this to your own IP with /32."
+  type        = list(string)
+}
+
+variable "helm_version" {
+  description = "Helm CLI version installed on Jenkins. Keep it the same as your PC."
+  type        = string
+  default     = "v4.3.2"
+}
