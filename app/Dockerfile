@@ -7,6 +7,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
+# Install Debian's latest security fixes for packages in the base image
+RUN apt-get update \
+ && apt-get upgrade -y \
+ && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
@@ -29,3 +33,4 @@ EXPOSE 8080
 # --worker-tmp-dir /dev/shm lets the container run with a read-only root filesystem
 CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "2", "--threads", "2", \
      "--worker-tmp-dir", "/dev/shm", "--access-logfile", "-", "app:app"]
+
