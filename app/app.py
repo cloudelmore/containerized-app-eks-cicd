@@ -7,8 +7,9 @@ Cluster Autoscaler scale the deployment.
 """
 import os
 import socket
+import time
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
@@ -50,6 +51,19 @@ def index():
 def healthz():
     return jsonify(status="ok", pod=POD_NAME, node=NODE_NAME, version=APP_VERSION)
 
+@app.get("/work")
+def work():
+    """Use about `ms` milliseconds of CPU per request (default 20, max 200).
+
+    Used for load testing: a modest request rate pushes pod CPU past the
+    HPA's 50% target, which makes autoscaling easy to demonstrate.
+    """
+    ms = min(max(request.args.get("ms", 20, type=int), 1), 200)
+    deadline = time.perf_counter() + ms / 1000
+    iterations = 0
+    while time.perf_counter() < deadline:
+        iterations += 1
+    return jsonify(pod=POD_NAME, node=NODE_NAME, worked_ms=ms, iterations=iterations)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.getenv("PORT", "8080")))

@@ -21,6 +21,11 @@ class AppTests(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.get_json()["status"], "ok")
 
+        def test_work_is_capped(self):
+            resp = self.client.get("/work?ms=5000")
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(resp.get_json()["worked_ms"], 200)
+
 
 if __name__ == "__main__":
     unittest.main()
