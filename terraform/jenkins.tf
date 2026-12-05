@@ -156,3 +156,15 @@ resource "aws_instance" "jenkins" {
     ignore_changes = [ami] # don't rebuild Jenkins every time a new AMI is released
   }
 }
+
+# Inside the VPC, the EKS API hostname resolves to private IPs in the private
+# subnets. Those network interfaces only accept 443 from the worker nodes by
+# default, so allow the Jenkins security group in as well.
+resource "aws_vpc_security_group_ingress_rule" "eks_api_from_jenkins" {
+  security_group_id            = module.eks.cluster_security_group_id
+  referenced_security_group_id = aws_security_group.jenkins.id
+  from_port                    = 443
+  to_port                      = 443
+  ip_protocol                  = "tcp"
+  description                  = "Jenkins to the EKS API (private endpoint)"
+}
