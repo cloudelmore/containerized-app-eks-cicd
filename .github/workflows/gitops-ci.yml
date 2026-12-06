@@ -56,11 +56,15 @@ jobs:
           docker build --provenance=false --sbom=false -t "$REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" app
           docker push "$REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
 
-      - name: Record the new tag in Git (Argo CD deploys from this)
-        run: |
+            - name: Record the new tag in Git (Argo CD deploys from this)
+       
+            run: |
           yq -i '.image.tag = strenv(IMAGE_TAG)' "$CHART_VALUES"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$CHART_VALUES"
           git commit -m "Deploy hello-world:$IMAGE_TAG"
-          git push
+          # Someone may have pushed while this run was building: replay this
+          # commit on top of the latest gitops branch, then push.
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
