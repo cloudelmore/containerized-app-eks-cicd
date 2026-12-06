@@ -26,8 +26,10 @@ resource "aws_iam_role" "github_actions" {
       Condition = {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-          # Only this repo, and only the gitops branch, can use the role
-          "token.actions.githubusercontent.com:sub" = "repo:${var.github_owner}/${var.github_repo}:ref:refs/heads/${var.gitops_branch}"
+          # GitHub's sub claim includes immutable numeric IDs after the owner and
+          # repo names. A repo recreated under the same name gets a new ID, so it
+          # can never match this policy. Only this repo's gitops branch can assume the role.
+          "token.actions.githubusercontent.com:sub" = "repo:${var.github_owner}@${var.github_owner_id}/${var.github_repo}@${var.github_repo_id}:ref:refs/heads/${var.gitops_branch}"
         }
       }
     }]

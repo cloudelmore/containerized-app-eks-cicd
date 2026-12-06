@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the gitops branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Run unit tests (Docker test stage)
         run: docker build --target test -t hello-world:test app
@@ -39,7 +39,7 @@ jobs:
         run: echo "IMAGE_TAG=${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
 
       - name: Get temporary AWS credentials through OIDC
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}

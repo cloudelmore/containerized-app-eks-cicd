@@ -75,3 +75,15 @@ variable "argocd_chart_version" {
   type        = string
   default     = "10.20.4"
 }
+
+variable "github_owner_id" {
+  description = "Numeric GitHub account ID of the repo owner (from api.github.com). Part of the OIDC sub claim."
+  type        = string
+  default     = "312297302"
+}
+
+variable "github_repo_id" {
+  description = "Numeric GitHub repository ID (from api.github.com). Part of the OIDC sub claim."
+  type        = string
+  default     = "1467938312"
+}
