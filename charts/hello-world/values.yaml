@@ -3,7 +3,7 @@
 
 image:
   repository: hello-world # replaced with the ECR repository URL at deploy time
-  tag: 05ce09c-2 # replaced with the git commit tag at deploy time
+  tag: 9c67251-4 # replaced with the git commit tag at deploy time
   pullPolicy: IfNotPresent
 # Only used if autoscaling is turned off. With the HPA on, it owns the replica count.
 replicaCount: 1
