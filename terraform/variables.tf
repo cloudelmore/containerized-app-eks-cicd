@@ -52,19 +52,26 @@ variable "app_namespace" {
   default     = "hello-world"
 }
 
-variable "jenkins_instance_type" {
-  description = "EC2 instance type for Jenkins. Docker builds need at least 4 GiB of memory."
+variable "github_owner" {
+  description = "GitHub user or organization that owns the repo"
   type        = string
-  default     = "t3.medium"
+  default     = "cloudelmore"
 }
 
-variable "jenkins_allowed_cidrs" {
-  description = "IP ranges allowed to reach the Jenkins UI on port 8080. Set this to your own IP with /32."
-  type        = list(string)
+variable "github_repo" {
+  description = "GitHub repository name"
+  type        = string
+  default     = "containerized-app-eks-cicd"
 }
 
-variable "helm_version" {
-  description = "Helm CLI version installed on Jenkins. Keep it the same as your PC."
+variable "gitops_branch" {
+  description = "Branch that GitHub Actions builds from and Argo CD deploys from"
   type        = string
-  default     = "v4.3.2"
+  default     = "gitops"
+}
+
+variable "argocd_chart_version" {
+  description = "argo-cd Helm chart version (https://argoproj.github.io/argo-helm)"
+  type        = string
+  default     = "10.20.4"
 }

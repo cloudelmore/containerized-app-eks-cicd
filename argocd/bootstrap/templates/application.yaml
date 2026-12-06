@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.appName }}
+  namespace: {{ .Release.Namespace }}
+  # On delete, Argo CD first removes everything it deployed (including the
+  # Ingress, so the LB controller deletes the ALB), then removes the Application.
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.repoURL }}
+    targetRevision: {{ .Values.targetRevision }}
+    path: {{ .Values.chartPath }}
+    helm:
+      parameters:
+        - name: image.repository
+          value: {{ .Values.imageRepository }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespace }}
+  syncPolicy:
+    automated:
+      prune: true     # delete objects that were removed from Git
+      selfHeal: true  # undo manual changes made with kubectl
+    syncOptions:
+      - CreateNamespace=true

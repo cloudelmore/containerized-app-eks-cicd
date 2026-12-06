@@ -1,0 +1,5 @@
+apiVersion: v2
+name: argocd-bootstrap
+description: Creates the Argo CD Application that deploys hello-world from Git
+type: application
+version: 0.1.0

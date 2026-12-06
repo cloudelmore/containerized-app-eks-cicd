@@ -23,10 +23,7 @@ output "ecr_repository_url" {
   value = aws_ecr_repository.app.repository_url
 }
 
-output "jenkins_url" {
-  value = "http://${aws_instance.jenkins.public_dns}:8080"
-}
-
-output "jenkins_instance_id" {
-  value = aws_instance.jenkins.id
+output "github_actions_role_arn" {
+  description = "Save this as the AWS_ROLE_ARN secret in the GitHub repo"
+  value       = aws_iam_role.github_actions.arn
 }
