@@ -1,0 +1,66 @@
+# GitOps CI: test, build, and push the image, then record the new tag in Git.
+# Argo CD (running in the cluster) sees the commit and deploys it.
+# This workflow never touches the cluster and has no Kubernetes credentials.
+
+name: gitops-ci
+
+on:
+  push:
+    branches: [gitops]
+    paths:
+      - "app/**"
+      - ".github/workflows/gitops-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # lets the job request a GitHub OIDC token for AWS
+  contents: write   # lets the job push the tag-update commit
+
+concurrency:
+  group: gitops-ci
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: hello-world
+  CHART_VALUES: charts/hello-world/values.yaml
+
+jobs:
+  build-push-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the gitops branch
+        uses: actions/checkout@v4
+
+      - name: Run unit tests (Docker test stage)
+        run: docker build --target test -t hello-world:test app
+
+      - name: Set image tag (short commit + run number)
+        run: echo "IMAGE_TAG=${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+
+      - name: Get temporary AWS credentials through OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+
+      - name: Log in to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push the image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          docker build --provenance=false --sbom=false -t "$REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" app
+          docker push "$REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+
+      - name: Record the new tag in Git (Argo CD deploys from this)
+        run: |
+          yq -i '.image.tag = strenv(IMAGE_TAG)' "$CHART_VALUES"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$CHART_VALUES"
+          git commit -m "Deploy hello-world:$IMAGE_TAG"
+          git push
